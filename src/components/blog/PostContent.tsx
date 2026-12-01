@@ -34,10 +34,10 @@ export function PostContent({ content }: PostContentProps) {
   );
 }
 
-export function PostContentWithEnhancements({ content }: PostContentProps) {
+export function PostContentWithEnhancements({ content, slug }: PostContentProps & { slug: string }) {
   return (
     <>
-      <CitationPreviewInit />
+      <CitationPreviewInit slug={slug} />
       <PostContent content={content} />
     </>
   );

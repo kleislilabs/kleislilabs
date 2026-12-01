@@ -86,42 +86,45 @@ export function generatePDFReport(data: ReportData): Blob {
   
   yPosition += 10;
   
-  // Category Breakdown
-  pdf.setFontSize(14);
-  pdf.setTextColor(0, 0, 0);
-  pdf.setFont('helvetica', 'bold');
-  pdf.text('Category Breakdown', margin, yPosition);
-  yPosition += 10;
+  // Category breakdown is only included when real per-category scores are supplied.
+  if (Object.keys(data.categoryScores).length > 0) {
+    // Category Breakdown
+    pdf.setFontSize(14);
+    pdf.setTextColor(0, 0, 0);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Category Breakdown', margin, yPosition);
+    yPosition += 10;
   
-  pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(10);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
   
-  Object.entries(data.categoryScores).forEach(([category, score]) => {
-    // Category name
-    pdf.setTextColor(50, 50, 50);
-    pdf.text(category, margin, yPosition);
+    Object.entries(data.categoryScores).forEach(([category, score]) => {
+      // Category name
+      pdf.setTextColor(50, 50, 50);
+      pdf.text(category, margin, yPosition);
     
-    // Score
-    pdf.text(`${score}/10`, pageWidth - margin - 20, yPosition);
+      // Score
+      pdf.text(`${score}/10`, pageWidth - margin - 20, yPosition);
     
-    // Progress bar
-    const barWidth = contentWidth - 60;
-    const barHeight = 4;
-    pdf.setFillColor(229, 231, 235);
-    pdf.rect(margin, yPosition + 2, barWidth, barHeight, 'F');
+      // Progress bar
+      const barWidth = contentWidth - 60;
+      const barHeight = 4;
+      pdf.setFillColor(229, 231, 235);
+      pdf.rect(margin, yPosition + 2, barWidth, barHeight, 'F');
     
-    // Fill based on score
-    if (score >= 8) {
-      pdf.setFillColor(34, 197, 94);
-    } else if (score >= 6) {
-      pdf.setFillColor(59, 130, 246);
-    } else {
-      pdf.setFillColor(251, 146, 60);
-    }
-    pdf.rect(margin, yPosition + 2, (barWidth * score) / 10, barHeight, 'F');
+      // Fill based on score
+      if (score >= 8) {
+        pdf.setFillColor(34, 197, 94);
+      } else if (score >= 6) {
+        pdf.setFillColor(59, 130, 246);
+      } else {
+        pdf.setFillColor(251, 146, 60);
+      }
+      pdf.rect(margin, yPosition + 2, (barWidth * score) / 10, barHeight, 'F');
     
-    yPosition += 12;
-  });
+      yPosition += 12;
+    });
+  }
   
   yPosition += 10;
   
@@ -192,10 +195,9 @@ export function generatePDFReport(data: ReportData): Blob {
   yPosition += 10;
   
   const nextSteps = [
-    "Book a complimentary strategy session with our AI specialists",
-    "Get your personalized AI Implementation Roadmap",
-    "Join our exclusive AI Transformation Workshop",
-    "Explore real-world AI success stories from our portfolio"
+    "Book a free 30-minute call to talk through your result",
+    "Pick one area from the guidance above and define a small pilot",
+    "Retake the assessment after the pilot to see what changed"
   ];
   
   pdf.setFont('helvetica', 'normal');
@@ -224,18 +226,18 @@ export function generatePDFReport(data: ReportData): Blob {
   pdf.setFontSize(12);
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(0, 0, 0);
-  pdf.text("Ready to Transform Your Business with AI?", pageWidth / 2, yPosition + 15, { align: 'center' });
+  pdf.text("Want to talk through your result?", pageWidth / 2, yPosition + 15, { align: 'center' });
   
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(10);
-  pdf.text("Schedule your free consultation:", pageWidth / 2, yPosition + 25, { align: 'center' });
+  pdf.text("Book a free 30-minute call:", pageWidth / 2, yPosition + 25, { align: 'center' });
   pdf.setTextColor(59, 130, 246);
   pdf.text("https://cal.com/ipm0b/discovery", pageWidth / 2, yPosition + 32, { align: 'center' });
   
   // Footer
   pdf.setTextColor(150, 150, 150);
   pdf.setFontSize(8);
-  pdf.text("© 2025 KleisliLabs | hello@kleislilabs.com", pageWidth / 2, pageHeight - 10, { align: 'center' });
+  pdf.text(`© ${new Date().getFullYear()} KleisliLabs | hello@kleislilabs.com`, pageWidth / 2, pageHeight - 10, { align: 'center' });
   
   return pdf.output('blob');
 }
@@ -452,6 +454,7 @@ export function generateHTMLReport(data: ReportData): string {
           <p class="interpretation">${interpretation}</p>
         </div>
         
+        ${Object.keys(data.categoryScores).length > 0 ? `
         <div class="section">
           <h2 class="section-title">Category Breakdown</h2>
           ${Object.entries(data.categoryScores).map(([category, score]) => `
@@ -465,6 +468,7 @@ export function generateHTMLReport(data: ReportData): string {
             </div>
           `).join('')}
         </div>
+        ` : ''}
         
         <div class="section">
           <h2 class="section-title">Key Recommendations</h2>
@@ -482,21 +486,20 @@ export function generateHTMLReport(data: ReportData): string {
         <div class="next-steps">
           <h2 class="section-title">Your Next Steps</h2>
           <ul>
-            <li>Book a complimentary strategy session with our AI specialists</li>
-            <li>Get your personalized AI Implementation Roadmap</li>
-            <li>Join our exclusive AI Transformation Workshop</li>
-            <li>Explore real-world AI success stories from our portfolio</li>
+            <li>Book a free 30-minute call to talk through your result</li>
+            <li>Pick one area from the guidance above and define a small pilot</li>
+            <li>Retake the assessment after the pilot to see what changed</li>
           </ul>
         </div>
         
         <div class="cta">
-          <h3>Ready to Transform Your Business with AI?</h3>
-          <p>Let's build your AI success story together. Schedule your free consultation today.</p>
+          <h3>Want to talk through your result?</h3>
+          <p>Book a free 30-minute call and we will go through your answers with you.</p>
           <a href="https://cal.com/ipm0b/discovery" class="cta-button">Schedule Discovery Call</a>
         </div>
         
         <div class="footer">
-          <p>© 2025 KleisliLabs | hello@kleislilabs.com</p>
+          <p>© ${new Date().getFullYear()} KleisliLabs | hello@kleislilabs.com</p>
           <p class="no-print" style="margin-top: 10px;">
             <a href="javascript:window.print()" style="color: #3b82f6;">Print this report</a>
           </p>

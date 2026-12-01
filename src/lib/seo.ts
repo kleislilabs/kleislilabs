@@ -3,14 +3,14 @@ import { PostData, PostMetadata } from '../types/post';
 import { formatDateForSEO } from './date';
 
 const defaultMetadata = {
-  title: 'Kleislilabs',
+  title: 'KleisliLabs',
   description: 'From Vision to AI Reality - AI solutions built for real business problems',
-  author: 'Kleislilabs',
+  author: 'KleisliLabs',
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://kleislilabs.com',
   image: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://kleislilabs.com'}/og-image.png`,
   twitterImage: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://kleislilabs.com'}/twitter-image.png`,
-  locale: 'en_US',
-  themeColor: '#0070F3',
+  locale: 'en_GB',
+  themeColor: '#1e3a8a',
 };
 
 // Helper function to get absolute image URL
@@ -24,10 +24,14 @@ function getAbsoluteImageUrl(imagePath: string): string {
 export function generateBlogMetadata(): Metadata {
   const blogUrl = `${defaultMetadata.siteUrl}/blog`;
   
+  const blogTitle = 'AI engineering blog for startups and scale-ups';
+  const blogDescription =
+    'Articles on building AI products: in-house or outsourced AI teams, MVP trade-offs and reference architectures for LLM applications, with sources cited.';
+
   return {
-    title: defaultMetadata.title,
-    description: defaultMetadata.description,
-    keywords: ['blog', 'nextjs', 'typescript', 'web development', 'AI', 'LLM', 'Business', 'MVP'],
+    title: blogTitle,
+    description: blogDescription,
+    keywords: ['blog', 'AI', 'LLM', 'machine learning', 'MVP', 'AI engineering'],
     authors: [{ name: defaultMetadata.author }],
     creator: defaultMetadata.author,
     publisher: defaultMetadata.author,
@@ -38,8 +42,8 @@ export function generateBlogMetadata(): Metadata {
       type: 'website',
       locale: defaultMetadata.locale,
       url: blogUrl,
-      title: defaultMetadata.title,
-      description: defaultMetadata.description,
+      title: blogTitle,
+      description: blogDescription,
       siteName: defaultMetadata.title,
       images: [
         {
@@ -114,7 +118,7 @@ export function generatePostMetadata(post: PostData): Metadata {
       };
   
   return {
-    title: `${post.frontmatter.title} | ${defaultMetadata.title}`,
+    title: post.frontmatter.title,
     description: post.frontmatter.excerpt,
     keywords: post.frontmatter.tags || [],
     authors: [{ name: post.frontmatter.author || defaultMetadata.author }],
@@ -195,7 +199,6 @@ export function generatePostStructuredData(post: PostData) {
       '@id': postUrl,
     },
     keywords: post.frontmatter.tags.join(', '),
-    articleBody: post.content,
     articleSection: 'Blog',
     wordCount: wordCount,
     url: postUrl,

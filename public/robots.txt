@@ -6,8 +6,6 @@ Allow: /
 
 # Allow search engines to crawl all pages
 Disallow: /api/
-Disallow: /_next/
-Disallow: /node_modules/
 
 # Sitemap location
 Sitemap: https://kleislilabs.com/sitemap.xml

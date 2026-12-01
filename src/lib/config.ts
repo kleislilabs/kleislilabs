@@ -6,7 +6,7 @@ export const blogConfig = {
   title: 'KleisliLabs',
   description: 'From Vision to AI Reality - AI solutions built for real business problems',
   author: 'KleisliLabs Team',
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://kleislilabs.com',
   tagline: 'From Vision to AI Reality',
   
   // Pagination settings

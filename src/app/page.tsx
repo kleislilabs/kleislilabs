@@ -1,5 +1,5 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { getAllPostsMetadata } from "@/lib/posts";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -7,19 +7,20 @@ import { CalCta } from "@/components/CalCta";
 import { PostCard } from "@/components/blog/PostCard";
 import { Logo } from "@/components/ui/logo";
 import { Section } from "@/components/ui/Section";
-import { blogConfig } from "@/lib/config";
+import { Features } from "@/components/home/Features";
+import { CtaSection } from "@/components/ui/CtaSection";
 import { ArrowRight, Target, Brain } from "lucide-react";
 
-// Lazy load below-fold components
-const Features = dynamic(() => import("@/components/home/Features").then(mod => ({ default: mod.Features })), {
-  loading: () => <div className="h-96 animate-pulse bg-muted rounded-lg" />,
-  ssr: true
-});
+const homeTitle = "AI development and AI strategy consulting";
+const homeDescription =
+  "We build AI applications and help startups and mid-sized firms decide where AI is worth using. Try the free readiness check or book a 30-minute call.";
 
-const CtaSection = dynamic(() => import("@/components/ui/CtaSection").then(mod => ({ default: mod.CtaSection })), {
-  loading: () => <div className="h-64 animate-pulse bg-muted rounded-lg" />,
-  ssr: true
-});
+export const metadata: Metadata = {
+  title: { absolute: `${homeTitle} | KleisliLabs` },
+  description: homeDescription,
+  alternates: { canonical: "/" },
+  openGraph: { title: `${homeTitle} | KleisliLabs`, description: homeDescription, url: "/", type: "website" },
+};
 
 export default function Home() {
   const posts = getAllPostsMetadata();
@@ -36,12 +37,12 @@ export default function Home() {
             </div>
             
             <div className="space-y-6">
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-center">
-                <span className="text-primary">{blogConfig.tagline}</span>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-center text-primary">
+                AI development and strategy consulting for startups and mid-sized firms
               </h1>
               
-              <p className="text-xl sm:text-2xl text-muted-foreground max-w-4xl mx-auto leading-relaxed text-center">
-                We help businesses implement practical artificial intelligence solutions that solve real problems and drive measurable results.
+              <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed text-center">
+                We help you choose one process where AI can help and test it on your own data. If the pilot meets the measure we agreed, we build it into the systems you already run.
               </p>
             </div>
             
@@ -51,16 +52,23 @@ export default function Home() {
                 className="text-lg px-8 py-3 w-full sm:w-auto"
               >
                 <Brain className="mr-2 h-5 w-5" />
-                Book a Discovery Call
+                Book a 30-minute call
               </CalCta>
               <Button size="lg" variant="outline" className="text-lg px-8 py-3 w-full sm:w-auto" asChild>
-                <Link href="/about">
+                <Link href="/ai-readiness">
                   <Target className="mr-2 h-5 w-5" />
-                  Learn About Us
+                  Take the 4-minute AI readiness check
                 </Link>
               </Button>
             </div>
           </div>
+        </div>
+      </Section>
+
+      {/* Features Section */}
+      <Section spacing="xl" container={false}>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <Features />
         </div>
       </Section>
 
@@ -71,16 +79,15 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 space-y-4 sm:space-y-0">
               <div>
                 <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                  Latest Posts
+                  How we think about AI projects
                 </h2>
                 <p className="text-muted-foreground mt-2 text-lg">
-                  Discover our most recent articles and insights
+                  Articles on building AI products, with sources cited
                 </p>
               </div>
               <Button variant="outline" size="lg" asChild>
                 <Link href="/blog">
-                  <span className="hidden sm:inline">View All Posts</span>
-                  <span className="sm:hidden">All Posts</span>
+                  <span>All articles</span>
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
@@ -95,30 +102,23 @@ export default function Home() {
         </Section>
       )}
 
-      {/* Features Section */}
-      <Section spacing="xl" container={false}>
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <Features />
-        </div>
-      </Section>
-
       {/* CTA Section */}
       <Section spacing="lg" container={false}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <CtaSection
             variant="primary"
             size="lg"
-            title="Ready to Transform Your Business with AI?"
-            description="Let's discuss your specific challenges and explore how our AI solutions can drive measurable results for your organization."
+            title="Talk to us about your AI project"
+            description="Book a 30-minute call to discuss the problem you want to solve and what a first step could look like."
             actions={
               <>
                 <CalCta size="lg">
-                  Schedule a Consultation
+                  Book a 30-minute call
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </CalCta>
                 <Button size="lg" variant="outline" asChild>
-                  <Link href="/about">
-                    Learn More About Us
+                  <Link href="/about#how-we-work">
+                    See how we work
                   </Link>
                 </Button>
               </>

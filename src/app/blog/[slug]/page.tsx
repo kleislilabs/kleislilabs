@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
-import { getAllPostsMetadata, getPostData, getAdjacentPosts } from "@/lib/posts";
-import { generatePostMetadata, generatePostStructuredData } from "@/lib/seo";
+import { getAllPostsMetadata, getPostData, getPostMetadata, getAdjacentPosts } from "@/lib/posts";
+import Link from "next/link";
+import { CalCta } from "@/components/CalCta";
+import { Button } from "@/components/ui/button";
+import { generatePostMetadata, generatePostStructuredData, generateBreadcrumbStructuredData } from "@/lib/seo";
 import { Layout } from "@/components/layout/Layout";
 import { Container } from "@/components/ui/container";
 import { PostHeader } from "@/components/blog/PostHeader";
 import { PostContentWithEnhancements } from "@/components/blog/PostContent";
-import fs from "fs";
-import path from "path";
 import { PostNavigation } from "@/components/blog/PostNavigation";
 import { Metadata } from "next";
 import { assertValidSlug } from "@/types/contracts";
@@ -60,25 +61,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const { previousPost, nextPost } = getAdjacentPosts(slug);
   const structuredData = generatePostStructuredData(post);
+  const breadcrumbData = generateBreadcrumbStructuredData(getPostMetadata(slug));
   
-  // Safe preview loading with schema validation
-  const previewsPath = path.join(process.cwd(), "public", "previews", `${slug}.json`);
-  let previews: Record<string, unknown> = {};
-  
-  if (fs.existsSync(previewsPath)) {
-    try {
-      const rawData = fs.readFileSync(previewsPath, "utf8");
-      const parsed = JSON.parse(rawData);
-      
-      // Validate that parsed data is an object
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        previews = parsed;
-      }
-    } catch {
-      // Silent fail for invalid JSON - use empty previews
-    }
-  }
-
   return (
     <Layout>
       <Container className="py-6 sm:py-8">
@@ -86,9 +70,24 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <PostHeader post={post} />
           
           <div className="mt-6 sm:mt-8">
-            <PostContentWithEnhancements content={post.content} />
+            <PostContentWithEnhancements content={post.content} slug={slug} />
           </div>
           
+          <aside className="mt-12 rounded-lg border bg-muted/30 p-6 sm:p-8 text-center" aria-labelledby="post-cta-heading">
+            <h2 id="post-cta-heading" className="text-xl sm:text-2xl font-semibold tracking-tight mb-2">
+              Talk through your own project
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
+              Book a 30-minute call, or take the four-minute readiness check to see where to start.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <CalCta size="lg">Book a 30-minute call</CalCta>
+              <Button size="lg" variant="outline" asChild>
+                <Link href="/ai-readiness">Take the AI readiness check</Link>
+              </Button>
+            </div>
+          </aside>
+
           <PostNavigation 
             previousPost={previousPost} 
             nextPost={nextPost} 
@@ -103,11 +102,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           __html: JSON.stringify(structuredData),
         }}
       />
-      {/* Citation previews (build-time inlined) */}
       <script
-        id="citation-previews"
-        type="application/json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(previews) }}
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbData),
+        }}
       />
     </Layout>
   );

@@ -16,7 +16,7 @@ export default function BlogPage() {
       <Container className="py-6 sm:py-8">
         <PageHeader
           title="Blog"
-          description="Explore our latest articles, tutorials, and insights on web development, programming, and technology."
+          description="Articles on AI engineering, MVP delivery and technology decisions for startups and scale-ups."
         />
         
         <div className="mt-6 sm:mt-8">

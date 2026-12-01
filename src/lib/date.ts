@@ -15,6 +15,11 @@ export function formatDate(dateString: string): string {
 
 export function formatDateForSEO(dateString: string): string {
   try {
+    // Date-only values (YYYY-MM-DD) are valid ISO 8601 as they are. Converting them
+    // through toISOString() would shift the day for any non-UTC server time zone.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+      return dateString;
+    }
     const date = parseISO(dateString);
     if (!isValid(date)) {
       throw new Error('Invalid date');
