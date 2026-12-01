@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { getCalApi } from '@calcom/embed-react';
+import React from 'react';
 import { Button, ButtonProps } from './ui/button';
 import { cn } from '@/lib/utils';
 
@@ -10,96 +9,54 @@ interface CalCtaProps extends Omit<ButtonProps, 'onClick' | 'asChild'> {
   onBookingSuccess?: (data: unknown) => void;
 }
 
-export function CalCta({ 
+// The Cal.com embed is imported and initialised only when the visitor clicks the button.
+// Nothing is requested from cal.com while the page is just being read, which keeps the
+// initial bundle small and means no third-party connection exists before a user action.
+export function CalCta({
   children = 'Book a Discovery Call',
   calLink = 'ipm0b/discovery',
   onBookingSuccess,
   className,
-  ...buttonProps 
+  ...buttonProps
 }: CalCtaProps) {
-  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const handleClick = async () => {
+    const { getCalApi } = await import('@calcom/embed-react');
+    const cal = await getCalApi({ namespace: 'discovery' });
+    const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
-  useEffect(() => {
-    // Detect current theme
-    const detectTheme = () => {
-      const htmlElement = document.documentElement;
-      const currentTheme = htmlElement.classList.contains('dark') ? 'dark' : 'light';
-      setTheme(currentTheme);
-    };
-
-    detectTheme();
-
-    // Watch for theme changes
-    const observer = new MutationObserver(detectTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
+    cal('ui', {
+      theme,
+      hideEventTypeDetails: false,
+      layout: 'month_view',
     });
 
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    (async function() {
-      const cal = await getCalApi({ namespace: 'discovery' });
-      
-      // Use Cal.com's default themes - they're already well-designed
-      cal('ui', {
-        theme: theme,
-        hideEventTypeDetails: false,
-        layout: 'month_view'
-      });
-      
-      // Listen for booking success event
+    if (onBookingSuccess) {
       cal('on', {
         action: 'bookingSuccessful',
-        callback: (e: { detail: unknown }) => {
-          console.log('✅ Booking successful:', e.detail);
-          
-          // Analytics callback placeholder
-          if (typeof window !== 'undefined' && 'gtag' in window) {
-            const gtag = (window as { gtag?: (...args: unknown[]) => void }).gtag;
-            if (gtag) {
-              gtag('event', 'booking_success', {
-                event_category: 'engagement',
-                event_label: 'discovery_call',
-                value: 1
-              });
-            }
-          }
-          
-          // Custom callback
-          if (onBookingSuccess) {
-            onBookingSuccess(e.detail);
-          }
-        }
+        callback: (e: { detail: unknown }) => onBookingSuccess(e.detail),
       });
-    })();
-  }, [onBookingSuccess, theme]);
+    }
 
-  const handleClick = async () => {
-    const cal = await getCalApi({ namespace: 'discovery' });
     cal('modal', {
       calLink,
-      config: {
-        theme: theme
-      }
+      config: { theme },
     });
   };
 
   return (
     <>
-      <Button 
+      <Button
         onClick={handleClick}
+        aria-haspopup="dialog"
         className={cn('', className)}
         {...buttonProps}
       >
         {children}
       </Button>
-      
+
       {/* Fallback for users with JavaScript disabled */}
       <noscript>
-        <a 
+        <a
           href={`https://cal.com/${calLink}?overlayCalendar=true`}
           target="_blank"
           rel="noopener noreferrer"

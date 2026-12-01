@@ -22,8 +22,7 @@ export function Footer() {
               {blogConfig.tagline}
             </p>
             <p className="text-muted-foreground leading-relaxed max-w-md text-center md:text-left">
-              AI solutions built for real business problems. We help organizations implement 
-              practical artificial intelligence that delivers measurable results.
+              We build AI applications and help startups and mid-sized firms decide where AI is worth using.
             </p>
             
             {/* Social Links */}
@@ -91,16 +90,11 @@ export function Footer() {
                   href="/blog" 
                   className="text-muted-foreground hover:text-foreground transition-colors hover:underline"
                 >
-                  Latest Articles
+                  Blog
                 </Link>
               </li>
               <li>
-                <a 
-                  href={`mailto:${blogConfig.social.email}`}
-                  className="text-muted-foreground hover:text-foreground transition-colors hover:underline"
-                >
-                  Get in Touch
-                </a>
+                <Link href="/contact" className="text-muted-foreground hover:text-foreground transition-colors hover:underline">Contact us</Link>
               </li>
               {blogConfig.social.github && (
                 <li>
@@ -110,7 +104,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="text-muted-foreground hover:text-foreground transition-colors hover:underline"
                   >
-                    Open Source
+                    GitHub
                   </a>
                 </li>
               )}

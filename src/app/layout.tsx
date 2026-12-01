@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_GB",
     url: blogConfig.siteUrl,
     title: blogConfig.title,
     description: blogConfig.description,
@@ -109,7 +109,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-GB" suppressHydrationWarning>
       <head>
         {/* Additional Meta Tags for Enhanced Platform Support */}
         
@@ -125,7 +125,7 @@ export default function RootLayout({
         <meta property="article:author" content={blogConfig.author} />
         
         {/* Discord & Slack Color Theme */}
-        <meta name="theme-color" content="#0070F3" />
+        <meta name="theme-color" content="#1e3a8a" />
         
         {/* Additional Twitter/X Tags */}
         <meta name="twitter:site" content={blogConfig.social.twitter} />
@@ -145,6 +145,21 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
       >
+        {/* Organization data limited to facts the repo can verify. Add legalName, address,
+            vatID and sameAs only once the owner confirms them. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: blogConfig.title,
+              url: blogConfig.siteUrl,
+              logo: `${blogConfig.siteUrl}/logo-512.png`,
+              email: blogConfig.social.email,
+            }),
+          }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

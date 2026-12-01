@@ -31,11 +31,7 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
   const [userEmail, setUserEmail] = useState("");
   const [isEmailCollected, setIsEmailCollected] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [isShowingSuccess, setIsShowingSuccess] = useState(false);
   const [hoveredOptionId, setHoveredOptionId] = useState<string | null>(null);
-  const [hasJustSelected, setHasJustSelected] = useState(false);
-  const [autoAdvanceTimerId, setAutoAdvanceTimerId] = useState<NodeJS.Timeout | null>(null);
-  const [countdownSeconds, setCountdownSeconds] = useState<number | null>(null);
   const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showRestoredNotification, setShowRestoredNotification] = useState(false);
@@ -144,22 +140,14 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
   }, [questions]);
 
   const handleNext = useCallback(() => {
-    // Clear any auto-advance timer when manually advancing
-    if (autoAdvanceTimerId) {
-      clearTimeout(autoAdvanceTimerId);
-      setAutoAdvanceTimerId(null);
-    }
-    setCountdownSeconds(null);
-    setHasJustSelected(false);
-    setIsShowingSuccess(false);
-    
     if (currentQuestionIndex < totalQuestionsCount - 1) {
       setIsTransitioning(true);
       setTimeout(() => {
         setCurrentQuestionIndex(currentQuestionIndex + 1);
         setIsTransitioning(false);
         // Smooth scroll to top of form
-        document.getElementById('assessment-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById('assessment-form')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       }, 200);
     } else {
       // Complete assessment with celebration
@@ -192,7 +180,7 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
         onComplete(finalData);
       }, 300);
     }
-  }, [currentQuestionIndex, totalQuestionsCount, userAnswers, userEmail, onComplete, calculateScore, autoAdvanceTimerId]);
+  }, [currentQuestionIndex, totalQuestionsCount, userAnswers, userEmail, onComplete, calculateScore]);
 
   const handlePrevious = useCallback(() => {
     if (currentQuestionIndex > 0) {
@@ -204,52 +192,11 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
     }
   }, [currentQuestionIndex]);
 
+  // Selecting an option never changes the page. The visitor moves on with the Next button,
+  // because an automatic advance after a timer is a change of context the user did not ask for.
   const handleAnswer = (value: string) => {
     const currentQuestion = questions[currentQuestionIndex];
     setUserAnswers({ ...userAnswers, [currentQuestion.id]: value });
-    
-    // Clear any existing timer
-    if (autoAdvanceTimerId) {
-      clearTimeout(autoAdvanceTimerId);
-      setAutoAdvanceTimerId(null);
-    }
-    
-    // Visual feedback and auto-advance after 5 seconds
-    if (currentQuestion.type === "single") {
-      setIsShowingSuccess(true);
-      setHasJustSelected(true);
-      setCountdownSeconds(5);
-      
-      // Start countdownSeconds
-      let timeLeft = 5;
-      const countdownSecondsInterval = setInterval(() => {
-        timeLeft -= 1;
-        setCountdownSeconds(timeLeft);
-        if (timeLeft <= 0) {
-          clearInterval(countdownSecondsInterval);
-        }
-      }, 1000);
-      
-      // Auto-advance after 5 seconds
-      if (currentQuestionIndex < totalQuestionsCount - 1) {
-        const timer = setTimeout(() => {
-          handleNext();
-          setIsShowingSuccess(false);
-          setHasJustSelected(false);
-          setCountdownSeconds(null);
-          clearInterval(countdownSecondsInterval);
-        }, 5000);
-        setAutoAdvanceTimerId(timer);
-      } else {
-        // Clear feedback for last question
-        setTimeout(() => {
-          setIsShowingSuccess(false);
-          setHasJustSelected(false);
-          setCountdownSeconds(null);
-          clearInterval(countdownSecondsInterval);
-        }, 2000);
-      }
-    }
   };
 
   const handleMultiSelect = (optionValue: string, checked: boolean) => {
@@ -289,31 +236,6 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
     // For single and scale questions, check if a string value exists
     canProceed = typeof currentAnswer === "string" && currentAnswer !== "";
   }
-
-  // Add keyboard navigation
-  useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && canProceed) {
-        handleNext();
-      } else if (e.key === 'ArrowLeft' && currentQuestionIndex > 0) {
-        handlePrevious();
-      } else if (e.key === 'ArrowRight' && canProceed) {
-        handleNext();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyPress);
-    return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [currentQuestionIndex, canProceed, handleNext, handlePrevious]);
-
-  // Cleanup timer on unmount
-  useEffect(() => {
-    return () => {
-      if (autoAdvanceTimerId) {
-        clearTimeout(autoAdvanceTimerId);
-      }
-    };
-  }, [autoAdvanceTimerId]);
 
   return (
     <TooltipProvider>
@@ -417,17 +339,20 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
               <div className="p-2 rounded-lg bg-primary/20">
                 <Mail className="w-4 h-4 text-primary" />
               </div>
-              <CardTitle className="text-lg">Get Your Personalized Report</CardTitle>
+              <CardTitle className="text-lg">Get your summary by email (optional)</CardTitle>
             </div>
             <CardDescription>
-              Enter your email to receive detailed insights and recommendations
+              Enter your email address if you want your summary sent to you. You can skip this step.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="relative">
+              <Label htmlFor="assessment-email" className="sr-only">Email address</Label>
               <Input
+                id="assessment-email"
                 type="email"
-                placeholder="your@email.com"
+                autoComplete="email"
+                placeholder="you@company.com"
                 value={userEmail}
                 onChange={(e) => setUserEmail(e.target.value)}
                 className="w-full pr-10 transition-all focus:ring-2 focus:ring-primary/20"
@@ -459,7 +384,7 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
               </Button>
             </div>
             <p className="text-xs text-center text-muted-foreground">
-              We respect your privacy. No spam, ever.
+              Providing an email address is optional.
             </p>
           </CardContent>
         </Card>
@@ -469,8 +394,7 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
       <Card 
         className={cn(
           "shadow-lg transition-all duration-300",
-          isTransitioning ? "opacity-50 scale-95" : "opacity-100 scale-100",
-          isShowingSuccess && "ring-2 ring-primary/50 ring-offset-2"
+          isTransitioning ? "opacity-50" : "opacity-100"
         )}
       >
         <CardHeader>
@@ -478,9 +402,6 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
             <Badge variant="outline" className="mb-3 animate-in fade-in duration-500">
               {currentQuestion.category}
             </Badge>
-            {isShowingSuccess && (
-              <CheckCircle className="w-5 h-5 text-green-600 animate-in zoom-in duration-300" />
-            )}
           </div>
           <CardTitle className="text-xl sm:text-2xl animate-in slide-in-from-left duration-500">
             {currentQuestion.question}
@@ -704,10 +625,7 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
                 disabled={!canProceed}
                 className={cn(
                   "min-w-[140px] group transition-all",
-                  canProceed 
-                    ? "hover:shadow-lg hover:scale-105" 
-                    : "opacity-50 cursor-not-allowed",
-                  hasJustSelected && canProceed && "animate-pulse bg-primary ring-2 ring-primary/50 ring-offset-2"
+                  !canProceed && "opacity-50 cursor-not-allowed"
                 )}
                 type="button"
               >
@@ -732,34 +650,6 @@ export function AssessmentForm({ onComplete }: AssessmentFormProps) {
           </Tooltip>
         </div>
         
-        {/* Navigation hints and auto-advance countdownSeconds */}
-        <div className="space-y-2">
-          {countdownSeconds !== null && countdownSeconds > 0 && (
-            <div className="space-y-2 animate-in fade-in duration-500">
-              <p className="text-sm text-center text-primary font-medium">
-                Auto-advancing in {countdownSeconds} seconds... (or click Next to continue now)
-              </p>
-              <div className="max-w-xs mx-auto">
-                <div className="h-1 bg-muted rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-primary transition-all duration-1000 ease-linear"
-                    style={{ width: `${((5 - countdownSeconds) / 5) * 100}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-          {hasJustSelected && canProceed && countdownSeconds === null && (
-            <p className="text-sm text-center text-primary font-medium animate-in fade-in duration-500">
-              Great choice! Click Next to continue →
-            </p>
-          )}
-          <p className="text-xs text-center text-muted-foreground animate-in fade-in duration-1000">
-            <kbd className="px-2 py-0.5 text-xs bg-muted rounded">Enter</kbd> to continue • 
-            <kbd className="px-2 py-0.5 text-xs bg-muted rounded ml-2">←</kbd>
-            <kbd className="px-2 py-0.5 text-xs bg-muted rounded ml-1">→</kbd> to navigate
-          </p>
-        </div>
       </div>
       </div>
     </TooltipProvider>

@@ -4,18 +4,18 @@ import { IconCard } from "@/components/ui/IconCard";
 const featuresData = [
   {
     icon: Bot,
-    title: "Custom AI Development",
-    description: "Machine learning models, automation systems, and data analysis tools designed for your specific requirements.",
+    title: "Custom AI development",
+    description: "We build machine learning models, LLM applications and automation for one defined process. You see a working demonstration at the end of each iteration.",
   },
   {
     icon: Lightbulb,
-    title: "AI Strategy Consulting",
-    description: "Strategic guidance on where and how to implement AI within your organization, including feasibility assessments.",
+    title: "AI strategy consulting",
+    description: "We look at one use case, the data behind it and the risks. You get a written view on whether a pilot makes sense and what it would take.",
   },
   {
     icon: Target,
-    title: "Integration & Support",
-    description: "Seamless integration with existing systems and ongoing support to ensure your AI solutions continue delivering value.",
+    title: "Integration and support",
+    description: "We connect the system to the tools you already run, set up monitoring and name an owner. We support it after launch.",
   },
 ];
 
@@ -26,8 +26,8 @@ export interface FeaturesProps {
 }
 
 export function Features({
-  title = "Our AI Solutions",
-  description = "We specialize in building practical AI applications that integrate seamlessly with your existing business processes.",
+  title = "What we do",
+  description = "You can start with a feasibility check and decide later whether to build.",
   className,
 }: FeaturesProps) {
   return (

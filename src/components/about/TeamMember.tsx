@@ -1,8 +1,5 @@
-'use client';
-
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { motion } from "framer-motion";
 import { Linkedin, Twitter, Github } from "lucide-react";
 import Link from "next/link";
 
@@ -17,7 +14,6 @@ interface TeamMemberProps {
     twitter?: string;
     github?: string;
   };
-  delay?: number;
 }
 
 export function TeamMember({ 
@@ -26,8 +22,7 @@ export function TeamMember({
   bio, 
   image, 
   expertise, 
-  social,
-  delay = 0 
+  social
 }: TeamMemberProps) {
   // Generate initials from name
   const initials = name
@@ -37,12 +32,7 @@ export function TeamMember({
     .toUpperCase();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay }}
-    >
+    <div>
       <Card className="group h-full hover:shadow-xl transition-all duration-300 border-0 bg-background/50 backdrop-blur">
         <CardContent className="p-6">
           <div className="flex flex-col items-center text-center space-y-4">
@@ -53,6 +43,9 @@ export function TeamMember({
                 <img 
                   src={image} 
                   alt={name} 
+                  width={96}
+                  height={96}
+                  loading="lazy"
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -90,9 +83,10 @@ export function TeamMember({
                     href={social.linkedin} 
                     target="_blank" 
                     rel="noopener noreferrer"
+                    aria-label={`${name} on LinkedIn (opens in a new tab)`}
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
-                    <Linkedin className="h-4 w-4" />
+                    <Linkedin className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 )}
                 {social.twitter && (
@@ -100,9 +94,10 @@ export function TeamMember({
                     href={social.twitter} 
                     target="_blank" 
                     rel="noopener noreferrer"
+                    aria-label={`${name} on X (opens in a new tab)`}
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
-                    <Twitter className="h-4 w-4" />
+                    <Twitter className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 )}
                 {social.github && (
@@ -110,9 +105,10 @@ export function TeamMember({
                     href={social.github} 
                     target="_blank" 
                     rel="noopener noreferrer"
+                    aria-label={`${name} on GitHub (opens in a new tab)`}
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
-                    <Github className="h-4 w-4" />
+                    <Github className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 )}
               </div>
@@ -120,6 +116,6 @@ export function TeamMember({
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </div>
   );
 }

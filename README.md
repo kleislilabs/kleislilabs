@@ -1,151 +1,127 @@
-# Next.js Static Blog (** visit :: kleislilabs.com **)
+# KleisliLabs website (kleislilabs.com)
 
-A modern, performant static blog built with Next.js 15, TypeScript, and Markdown. This project provides a complete blogging solution with static generation for optimal performance.
+Marketing site, blog and AI readiness self-assessment for KleisliLabs. Built with Next.js 15 (App Router), TypeScript, Tailwind CSS 4 and Markdown posts.
 
-## Features
+## Pages
 
-- 🚀 Next.js 15 with App Router
-- 📝 Markdown posts in `posts/`
-- 🎨 Tailwind CSS styling
-- 🔒 TypeScript
-- ⚡ Static Site Generation (SSG)
-- 🔍 SEO metadata and JSON-LD
-- 📑 Perplexity-style citation pills with hover previews
+| Route | What it is |
+|---|---|
+| `/` | Home: offer, services, latest posts |
+| `/about` | What we do, how we work, principles, team (static server page) |
+| `/contact` | Book a 30-minute call (Cal.com) or email from a template |
+| `/ai-readiness` | Ten-question self-assessment with an indicative score |
+| `/blog`, `/blog/[slug]` | Markdown posts with citation pills and hover previews |
+| `/sitemap.xml` | Generated from post frontmatter (`src/app/sitemap.ts`) |
+| `/.well-known/security.txt` | Security contact (update `Expires` yearly) |
 
-## Project Structure
+## Quick start
+
+```bash
+npm install
+npm run dev        # http://localhost:3000 (Turbopack)
+npm run lint
+npm run build      # runs the citation prebuild, then next build
+npm start          # serve the production build
+```
+
+## Project structure
 
 ```
 kleislilabs/
-├── posts/                          # Markdown blog posts
+├── posts/                      # Markdown posts (slug = file name)
 ├── public/
-│   └── previews/                   # Build-time citation previews per post (JSON)
+│   ├── previews/               # Citation preview JSON per post (build output, committed)
+│   ├── logos/                  # Logo SVGs used by the site
+│   ├── blog_assets/            # Post images
+│   ├── robots.txt
+│   └── .well-known/security.txt
+├── brand/                      # Logo pack and about-us draft (not served)
 ├── scripts/
-│   └── build-citation-previews.mjs # Prebuild crawler for citations
-├── src/
-│   ├── app/
-│   │   └── blog/[slug]/page.tsx    # Blog post page (reads inlined previews)
-│   ├── components/
-│   │   ├── blog/
-│   │   │   ├── PostContent.tsx
-│   │   │   └── CitationPreviewInit.tsx
-│   │   └── ui/
-│   ├── lib/
-│   │   ├── citations/
-│   │   │   ├── build-cache.ts      # (used by prebuild script)
-│   │   │   ├── extract.ts          # [^n]: URL extraction
-│   │   │   └── fetch-firecrawl.ts  # HTTP metadata fetcher (brand image + meta)
-│   │   ├── rehype-citations.ts     # Turns [^n] into domain pills + data attrs
-│   │   └── posts.ts                # Markdown→HTML + rehype pipeline
-│   └── types/
-│       └── citation.ts             # CitationPreview types
-└── README.md
+│   └── build-citation-previews.mjs
+└── src/
+    ├── app/                    # Routes, layouts, sitemap, API routes
+    ├── components/
+    │   ├── about/ ai-readiness/ blog/ home/ layout/
+    │   ├── ui/                 # shadcn-style primitives (button, input, toast, logo...)
+    │   └── CalCta.tsx          # Cal.com booking button (loads the embed on click)
+    └── lib/
+        ├── config.ts           # Site name, URL, navigation, social
+        ├── seo.ts              # Metadata and JSON-LD helpers
+        ├── posts.ts, post-service.ts
+        ├── pdf-generator.ts    # Assessment summary (imported on demand)
+        └── citations/, rehype-citations.ts
 ```
 
 ## Environment
 
-Create `.env.local` (not committed):
+Create `.env.local` (not committed). Every variable is optional for local development.
 
-```
-# Only needed if you switch back to the Firecrawl SaaS SDK (currently not used)
-FIRECRAWL_API_KEY=fc-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
+| Variable | Used for |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, Open Graph, sitemap. Defaults to `https://kleislilabs.com`. |
+| `RESEND_API_KEY` | Sending assessment emails through Resend. |
+| `NOTIFICATION_EMAIL` | Inbox that receives assessment leads. |
+| `GOOGLE_SHEETS_URL` | Optional webhook that stores assessment leads. |
+| `FIRECRAWL_API_KEY` | Optional. Lets the prebuild fetch citation metadata. Without it, the prebuild reuses `public/previews/*.json`. |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_YANDEX_VERIFICATION`, `NEXT_PUBLIC_YAHOO_VERIFICATION` | Search console verification tags. |
 
-No secrets are required for the default HTTP metadata fetcher.
+## Writing a post
 
-## Development
-
-```bash
-npm i
-npm run dev
-```
-
-Then open http://localhost:3000.
-
-## Blogging workflow
-
-1. Add a Markdown file to `posts/your-post.md`.
-2. Include frontmatter:
+1. Add `posts/your-slug.md`. The file name becomes the URL.
+2. Add frontmatter. `title` becomes the page H1 and the search-result title, so write it as the phrase a reader would search for (the site appends ` | KleisliLabs`; keep the whole title near 60 characters). `excerpt` becomes the meta description (140 to 155 characters).
 
 ```markdown
 ---
-title: "Your Post Title"
-date: "2025-01-13"
-excerpt: "Brief description"
-tags: ["nextjs", "blog"]
+title: "Outsource AI development or hire in-house?"
+date: "2025-07-28"
+excerpt: "One or two sentences that work as a search-result description."
+tags: ["AI", "Outsourcing"]
+author: "Full Name"
 ---
 ```
 
-3. Use citations as lines anywhere in the file (often in a Sources comment):
+3. Start the body with the first paragraph or an `##` heading. Do not repeat the title as `# Title`: the page already renders it as the only H1.
+4. Cite sources with footnote lines and reference them in the text as `[^1]`:
 
 ```
 [^1]: https://example.com/page
-[^2]: https://another.com/article
 ```
 
-4. In text, reference citations with `[^1]`, `[^2]`. The renderer will convert consecutive `[^n]` into compact domain pills like `example.com +1`.
+Consecutive citations on the same domain collapse into one pill such as `example.com +1`.
 
-## Build and previews
+5. If you rename a post, add a permanent redirect in `next.config.ts` (see `/blog/invoice-processing`).
 
-Citation hovercards use build-time previews with title/description/siteLogoUrl, generated once and embedded.
+## Citation previews
 
-- Previews are built before Next’s SSG by `scripts/build-citation-previews.mjs`.
-- Output is written to `public/previews/[slug].json`.
-- The page reads and inlines this JSON; no runtime network calls on hover.
+- `npm run build` runs `scripts/build-citation-previews.mjs` first. It reads each post's `[^n]: URL` lines and writes `public/previews/[slug].json` (title, description, site logo).
+- The post page does not inline this JSON. `CitationPreviewInit` fetches `/previews/[slug].json` the first time a reader hovers, taps or focuses a citation.
+- To refresh one post: delete its JSON file and run `npm run build` with `FIRECRAWL_API_KEY` set.
 
-Commands:
+## Content rules
 
-```bash
-# Build previews for all posts, then Next build
-npm run build
+The site targets EU B2B buyers, so claims must be verifiable.
 
-# Force refresh previews for a post, then rebuild
-rm -f public/previews/ai-outsourcing-guide-2025.json
-npm run build
-```
+- Do not publish client names, counts, savings, funding outcomes, uptime or accuracy figures unless a dated source exists and the client has agreed in writing.
+- Write in British English with active voice. Avoid hype words such as transform, unlock, seamless, cutting-edge and revolutionise.
+- Describe the assessment as an indicative self-assessment. It produces one total score and the same general guidance for every respondent.
+- Keep the assessment copy in `src/app/ai-readiness/page.tsx` in line with the categories in `src/components/ai-readiness/assessment-questions.ts`.
 
-### How previews are generated
+## Conventions
 
-- Extract: `src/lib/citations/extract.ts` scans markdown for `[^n]: URL` lines.
-- Fetch: `src/lib/citations/fetch-firecrawl.ts` uses direct HTTP GETs to fetch HTML and parse:
-  - title: og:title → twitter:title → <title>
-  - description: og:description → description → twitter:description
-  - siteLogoUrl: link[rel=icon] → twitter:image → og:image (absolute URL)
-  - image: og:image → twitter:image (for future use)
-- Throttling & logging:
-  - 1 request at a time, ~1.5s delay in prebuild (adjust in script) with detailed logs (status, size, truncated notes).
+- **Accessibility target:** WCAG 2.2 AA. Colour tokens live in `src/app/globals.css`. Body text needs 4.5:1, focus rings and input borders 3:1. Do not add infinite animations. Use `dark:` classes for theming, not a `mounted` check.
+- **Loading:** third-party and heavy code loads on interaction. Cal.com is imported inside the click handler, the PDF generator inside the download handler, and the assessment form and results via `next/dynamic`. Keep new heavy dependencies out of the initial bundle.
+- **Metadata:** every route sets its own title, description and Open Graph fields. Client pages (`/contact`, `/ai-readiness`) do it in a `layout.tsx` next to the page.
+- **Structured data:** `Organization` (layout), `BlogPosting` and `BreadcrumbList` (posts). Add `legalName`, address, VAT ID or `sameAs` only after the owner confirms them.
 
-### Styling & behavior
+## Deployment
 
-- Citation pills are compact rounded rectangles with domain label and optional `+N` when several consecutive citations share the same domain.
-- Hovercard is a small popover with title, description (if any), and uses `siteLogoUrl` when available; click opens the source in a new tab.
+Pushes to `main` trigger `.github/workflows/main.yml`, which calls a Vercel deploy hook. After a deploy that changes URLs, resubmit `/sitemap.xml` in Search Console.
 
-## Common issues
+## Pull requests
 
-- Build takes too long and fails:
-  - Ensure previews are generated in prebuild (they are). Do not delete `public/previews/*.json` before build unless you intend to re-crawl.
+State what changed, why, and the evidence (build output or screenshots). Check `npm run lint` and `npm run build` pass. For visual changes, check light and dark mode and a 320 px wide viewport.
 
-- No hovercard on some pills:
-  - Some sources don’t expose title/description meta; the pill still opens the source.
+## Related docs
 
-- Brand image missing:
-  - `siteLogoUrl` falls back to `link[rel=icon]`. Not all sites provide icons; the card renders without an image.
-
-## Scripts
-
-- `npm run dev` — start Next dev (Turbopack)
-- `npm run build` — run prebuild previews then SSG
-- `npm start` — serve production build
-
-## Contributing
-
-- Keep code DRY and typed. Shared logic under `src/lib/citations/*` and `src/lib/rehype-citations.ts`.
-- For UI, keep styles in `src/app/globals.css` under the citation section (`.citation-link`, `.citation-pill`, `.citation-count`).
-- Prefer small, focused PRs with a brief summary of:
-  - What changed
-  - Why
-  - Any user-facing impact
-
-## References
-
-- Next.js docs: https://nextjs.org/docs
-- Tailwind CSS: https://tailwindcss.com/docs
+- `AI_ASSESSMENT_IMPLEMENTATION_SUMMARY.md`: assessment design notes (parts predate the current copy)
+- `SETUP_ASSESSMENT_BACKEND.md`: email and lead storage setup

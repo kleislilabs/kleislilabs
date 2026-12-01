@@ -15,7 +15,7 @@ const inputVariants = cva(
         xl: "h-12 px-5 py-3 text-lg file:h-10 file:text-lg",
       },
       variant: {
-        default: "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+        default: "focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2",
         error: "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         success: "border-green-600 focus-visible:border-green-600 focus-visible:ring-green-600/20",
       },

@@ -11,17 +11,26 @@ type Preview = {
   image?: string 
 };
 
-export function CitationPreviewInit() {
+export function CitationPreviewInit({ slug }: { slug: string }) {
   useEffect(() => {
-    // Get previews data from global variable or DOM element
-    const getPreviews = (): Record<string, Preview> => {
-      // Prefer a global if present
-      const w = window as unknown as { __CITATION_PREVIEWS__?: Record<string, Preview> };
-      if (w.__CITATION_PREVIEWS__ && typeof w.__CITATION_PREVIEWS__ === 'object') {
-        return w.__CITATION_PREVIEWS__;
+    // Previews are fetched on the first hover, tap or focus on a citation instead of being
+    // inlined into every page view. Inlining cost about 40 KB of HTML, duplicated again in the
+    // RSC payload, for data that only appears on interaction.
+    let previewsCache: Record<string, Preview> | null = null;
+    let previewsRequest: Promise<void> | null = null;
+    const loadPreviews = (): Promise<void> => {
+      if (previewsCache) return Promise.resolve();
+      if (!previewsRequest) {
+        previewsRequest = fetch(`/previews/${encodeURIComponent(slug)}.json`)
+          .then((res) => (res.ok ? res.json() : {}))
+          .then((json) => {
+            previewsCache = json && typeof json === "object" && !Array.isArray(json) ? (json as Record<string, Preview>) : {};
+          })
+          .catch(() => {
+            previewsCache = {};
+          });
       }
-      const node = document.getElementById('citation-previews');
-      return node ? (JSON.parse(node.textContent || '{}') as Record<string, Preview>) : {};
+      return previewsRequest;
     };
 
     // Create a container for our hover cards
@@ -144,8 +153,14 @@ export function CitationPreviewInit() {
 
     const showPreview = (anchor: HTMLAnchorElement) => {
       const id = anchor.getAttribute('data-citation-id') || '';
-      const previewsMap = getPreviews();
-      const data = previewsMap[id];
+      if (!previewsCache) {
+        // First interaction: load the data, then show the card if the reader is still on the link.
+        loadPreviews().then(() => {
+          if (anchor.matches(':hover') || document.activeElement === anchor) showPreview(anchor);
+        });
+        return;
+      }
+      const data = previewsCache[id];
       if (!data || !data.title) return;
 
       const el = createPreviewEl();
@@ -316,7 +331,7 @@ export function CitationPreviewInit() {
       window.removeEventListener('keydown', (ev) => { if (ev.key === 'Escape') hidePreview(); });
       detach();
     };
-  }, []);
+  }, [slug]);
 
   return null;
 }

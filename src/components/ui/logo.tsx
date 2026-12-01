@@ -1,7 +1,4 @@
-'use client'
-
-import React, { useState, useEffect } from 'react'
-import { useTheme } from 'next-themes'
+import React from 'react'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 
@@ -45,54 +42,33 @@ const LogoMark = ({ className }: { className?: string }) => (
   </>
 )
 
-const LogoMonogram = ({ className }: { className?: string }) => {
-  const [mounted, setMounted] = useState(false)
-  const { resolvedTheme } = useTheme()
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  const isDark = mounted ? resolvedTheme === 'dark' : false
-
-  return (
-    <svg viewBox="0 0 64 64" className={cn("h-full w-auto", className)} role="img" aria-label="KleisliLabs logo">
-      <rect width="64" height="64" rx="12" 
-            fill={isDark ? "var(--logo-bg-dark)" : "var(--logo-bg-light)"} 
-            stroke={isDark ? "none" : "var(--logo-border-light)"} 
-            strokeWidth={isDark ? "0" : "1"} />
-      
-      <g transform="translate(8, 8)" opacity="0.95">
-        <LogoMark />
-      </g>
-    </svg>
-  )
-}
+// Both logo variants render in the server HTML. The theme is chosen with CSS (`dark:` classes
+// driven by the `.dark` class that next-themes sets before first paint), not with a client-side
+// `mounted` check. The previous version rendered an empty box until hydration, so the logo
+// was missing from the HTML crawlers and the preload scanner see.
+const LogoMonogram = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 64 64" className={cn("h-full w-auto", className)} role="img" aria-label="KleisliLabs logo">
+    <rect
+      className="dark:hidden"
+      width="64"
+      height="64"
+      rx="12"
+      fill="var(--logo-bg-light)"
+      stroke="var(--logo-border-light)"
+      strokeWidth="1"
+    />
+    <rect className="hidden dark:block" width="64" height="64" rx="12" fill="var(--logo-bg-dark)" />
+    <g transform="translate(8, 8)" opacity="0.95">
+      <LogoMark />
+    </g>
+  </svg>
+)
 
 export function Logo({
   variant = 'full',
   size = 'md',
   className,
 }: LogoProps) {
-  const [mounted, setMounted] = useState(false)
-  const { resolvedTheme } = useTheme()
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  if (!mounted) {
-    return (
-      <div className={cn(
-        'flex items-center',
-        size === 'sm' ? 'h-8' : size === 'md' ? 'h-12' : 'h-16',
-        className
-      )} />
-    )
-  }
-
-  const isDark = resolvedTheme === 'dark'
-
   const sizeMap = {
     sm: { full: 'h-8', monogram: 'h-8 w-8' },
     md: { full: 'h-12', monogram: 'h-12 w-12' },
@@ -109,21 +85,25 @@ export function Logo({
     return <LogoMonogram className={containerClasses} />
   }
 
-  const logoSrc = isDark 
-    ? '/logos/kleislilabs-logo-dark.svg' 
-    : '/logos/kleislilabs-logo-light.svg'
-
   return (
     <div className={containerClasses}>
-      <Image 
-        src={logoSrc}
+      {/* Light theme image carries the preload hint. The dark image is lazy so a light-theme
+          visitor does not download it while it is hidden. */}
+      <Image
+        src="/logos/kleislilabs-logo-light.svg"
         alt="KleisliLabs"
         width={280}
         height={60}
         priority
-        className="h-full max-h-full w-auto object-contain"
-        role="img"
-        aria-label="KleisliLabs logo"
+        className="h-full max-h-full w-auto object-contain dark:hidden"
+      />
+      <Image
+        src="/logos/kleislilabs-logo-dark.svg"
+        alt="KleisliLabs"
+        width={280}
+        height={60}
+        loading="lazy"
+        className="hidden h-full max-h-full w-auto object-contain dark:block"
       />
     </div>
   )
